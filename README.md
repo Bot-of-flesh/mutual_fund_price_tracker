@@ -1,0 +1,2 @@
+# mutual_fund_price_trakcer
+投資信託の値動きや積み立てや年初来の利益を表示するアプリです
