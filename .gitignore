@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 環境別の設定
+.env.*
+!.env.example
+
+# 実行時の生成データを、この場所へ保存する場合
+/data/runtime/
