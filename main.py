@@ -1,6 +1,8 @@
 import csv
 import httpx
 import io
+from datetime import datetime, timezone, timedelta
+from storage import init_db, save_price
 
 
 def parse_price(price_text):
@@ -46,10 +48,27 @@ def parse_csv(csv_text):
     next(reader)
     price_records = []
     for row in reader:
-        price_record = {"valuation_date": row[0], "price": parse_price(row[1])}
+        price_record = {"valuation_date": normalize_valuation_date(row[0]), "price": parse_price(row[1])}
         price_records.append(price_record)
     return price_records
-    
+
+def normalize_valuation_date(date_text):
+    parsed_date = datetime.strptime(date_text, "%Y/%m/%d")
+    return datetime.strftime(parsed_date, "%Y-%m-%d")
+
+def update_prices(db_path, fund_code, url):
+    records = parse_csv(fetch_csv(url))
+    counter = 0
+    init_db(db_path)
+    jst = timezone(timedelta(hours=9))
+    now = datetime.now(jst)
+    parsed_now = datetime.strftime(now, "%Y-%m-%d %H:%M:%S")
+    for record in records:
+               
+        save_price(db_path,fund_code, record, parsed_now)
+        counter += 1
+    return counter
+
 def main():
     try:
         two_records = select_latest_two(parse_csv(fetch_csv("https://www.am.mufg.jp/fund_file/setteirai/253425.csv")))
@@ -70,6 +89,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
